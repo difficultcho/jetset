@@ -56,20 +56,21 @@
     <!-- 手风琴 -->
     <view class="acc">
       <view class="acc-item">
-        <view class="acc-head" data-k="d" bindtap="toggleAcc"><text>产品细节 DETAILS</text><view class="acc-arrow {{acc.d ? 'up' : ''}}" /></view>
+        <view class="acc-head" data-k="d" bindtap="toggleAcc"><text>简介</text><view class="acc-arrow {{acc.d ? 'up' : ''}}" /></view>
         <view wx:if="{{acc.d}}" class="acc-body">
           <view class="acc-desc">{{prod.desc}}</view>
-          <view class="acc-bullet" wx:for="{{prod.bullets}}" wx:key="*this">· {{item}}</view>
           <view class="acc-code">款号：{{prod.code}}</view>
         </view>
       </view>
       <view class="acc-item">
-        <view class="acc-head" data-k="s" bindtap="toggleAcc"><text>尺码和版型 SIZE & FIT</text><view class="acc-arrow {{acc.s ? 'up' : ''}}" /></view>
+        <view class="acc-head" data-k="s" bindtap="toggleAcc"><text>详情</text><view class="acc-arrow {{acc.s ? 'up' : ''}}" /></view>
         <view wx:if="{{acc.s}}" class="acc-body"><view class="acc-desc">{{prod.detailText}}</view></view>
       </view>
       <view class="acc-item">
-        <view class="acc-head" data-k="c" bindtap="toggleAcc"><text>洗护说明 CARE</text><view class="acc-arrow {{acc.c ? 'up' : ''}}" /></view>
-        <view wx:if="{{acc.c}}" class="acc-body"><view class="acc-desc">请参照商品内侧洗护标签，建议专业洗涤或轻柔手洗。</view></view>
+        <view class="acc-head" data-k="c" bindtap="toggleAcc"><text>卖点</text><view class="acc-arrow {{acc.c ? 'up' : ''}}" /></view>
+        <view wx:if="{{acc.c}}" class="acc-body">
+          <view class="acc-bullet" wx:for="{{prod.bullets}}" wx:key="*this">· {{item}}</view>
+        </view>
       </view>
     </view>
 

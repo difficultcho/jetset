@@ -83,11 +83,13 @@
         <el-col :span="3"><el-form-item label="视频"><el-switch v-model="form.has_video" /></el-form-item></el-col>
         <el-col :span="4"><el-form-item label="排序"><el-input-number v-model="form.sort" :min="0" :controls="false" style="width: 100%" /></el-form-item></el-col>
       </el-row>
-      <el-form-item label="细节"><el-input v-model="form.brief" type="textarea" :rows="2" /></el-form-item>
-      <el-form-item label="尺码"><el-input v-model="form.detail" type="textarea" :rows="3" /></el-form-item>
-      <el-form-item label="洗护说明">
+      <el-form-item label="简介"><el-input v-model="form.brief" type="textarea" :rows="2" /></el-form-item>
+      <el-form-item label="详情"><el-input v-model="form.detail" type="textarea" :rows="3" /></el-form-item>
+      <el-form-item label="卖点">
         <el-input v-model="form.bulletsText" type="textarea" :rows="3"
-          placeholder="每行一条" />
+          placeholder="每行一条，如：
+意大利制造
+鞋跟高度 8.5cm" />
       </el-form-item>
 
       <el-form-item label="SKU" required>
