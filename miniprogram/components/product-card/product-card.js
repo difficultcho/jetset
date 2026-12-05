@@ -6,13 +6,13 @@ Component({
   },
   methods: {
     onTap() {
-      this.triggerEvent('tap', { id: this.data.prod.id });
+      this.triggerEvent('tap', { id: this.data.prod.id, color: this.data.prod.colorIndex });
     },
     onStar() {
       this.triggerEvent('star', { id: this.data.prod.id });
     },
     onBag() {
-      this.triggerEvent('bag', { id: this.data.prod.id });
+      this.triggerEvent('bag', { id: this.data.prod.id, color: this.data.prod.colorIndex });
     }
   }
 });

@@ -57,6 +57,32 @@ function toCard(p) {
   };
 }
 
+// 商品列表：一个颜色一张卡。都指向同一件商品，用 colorIndex 打开对应颜色。
+// sizes 有值时只留下含这些尺码的颜色。卡片不写颜色名。
+function toColorCards(p, sizes) {
+  const all = p.colors || [];
+  const wanted = sizes || [];
+  let shown = all;
+  if (wanted.length) {
+    shown = all.filter((c) => (c.sizes || []).some((s) => wanted.indexOf(s) >= 0));
+  }
+  if (!shown.length) {
+    const card = toCard(p);
+    card.cardKey = String(p.id);
+    return [card];
+  }
+  return shown.map((c) => {
+    const card = toCard(Object.assign({}, p, {
+      price: c.price != null ? c.price : p.price,
+      image: c.image || p.image,
+      color_hexes: c.hex ? [c.hex] : p.color_hexes
+    }));
+    card.colorIndex = c.index;
+    card.cardKey = p.id + '-' + c.index;
+    return card;
+  });
+}
+
 // 配置化页面块（/pages/{key} 返回的已解析块 → 渲染视图模型）
 function toPageBlocks(blocks) {
   return (blocks || []).map((b, i) => {
@@ -123,6 +149,7 @@ function toDetail(d) {
     series: d.series || null,
     sellable: d.sellable !== false,
     colors: d.colors.map((c) => c.name),
+    colorIndexes: d.colors.map((c) => c.index),
     sw: d.colors.map((c) => c.hex),
     imgs,
     imgsList,
@@ -233,6 +260,6 @@ function toCoupon(c) {
 }
 
 module.exports = {
-  yuan, fmt, fullImg, parseUtcMs, toCard, toPageBlocks, toShopMenus, toDetail, toCartItem, toOrderLine, toOrder,
+  yuan, fmt, fullImg, parseUtcMs, toCard, toColorCards, toPageBlocks, toShopMenus, toDetail, toCartItem, toOrderLine, toOrder,
   toAddress, toCoupon, toStore
 };

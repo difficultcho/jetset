@@ -16,7 +16,7 @@
 
   <scroll-view class="grid-scroll" scroll-y>
     <view class="grid">
-      <product-card wx:for="{{list}}" wx:key="id" prod="{{item}}" wished="{{wished[item.id]}}"
+      <product-card wx:for="{{list}}" wx:key="cardKey" prod="{{item}}" wished="{{wished[item.id]}}"
         bind:tap="goPdp" bind:star="onStar" bind:bag="onBag" />
     </view>
     <view wx:if="{{list.length === 0}}" class="empty">暂无商品</view>

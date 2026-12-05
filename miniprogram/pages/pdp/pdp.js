@@ -24,9 +24,11 @@ Page({
     try {
       const d = await api.productDetail(opts.id);
       const prod = toDetail(d);
+      const want = parseInt(opts.color, 10);
+      const at = (prod.colorIndexes || []).indexOf(want);
       this.setData({
         prod,
-        ci: 0,
+        ci: at >= 0 ? at : 0,
         size: prod.sizes[0] || '',
         wished: app.isWished(opts.id)
       });
@@ -79,7 +81,9 @@ Page({
 
   _sku() {
     const p = this.data.prod;
-    return (p.skus || []).find((s) => s.color_index === this.data.ci && s.size === this.data.size);
+    const colorIndex = (p.colorIndexes && p.colorIndexes[this.data.ci] != null)
+      ? p.colorIndexes[this.data.ci] : this.data.ci;
+    return (p.skus || []).find((s) => s.color_index === colorIndex && s.size === this.data.size);
   },
 
   async addBag() {

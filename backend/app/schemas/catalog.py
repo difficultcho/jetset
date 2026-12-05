@@ -8,6 +8,15 @@ class CategoryOut(BaseModel):
     name: str
 
 
+class ProductListColor(BaseModel):
+    index: int
+    name: str
+    hex: str
+    image: str | None = None
+    price: int  # 该色在售 SKU 的最低价，分
+    sizes: list[str] = []
+
+
 class ProductListItem(BaseModel):
     id: int
     name: str
@@ -22,6 +31,7 @@ class ProductListItem(BaseModel):
     sellable: bool = True
     image: str | None
     color_hexes: list[str]
+    colors: list[ProductListColor] = []
 
 
 class ColorOut(BaseModel):

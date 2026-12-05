@@ -1,3 +1,6 @@
+from tests.test_admin import admin_login
+
+
 async def test_categories_tree(client):
     resp = await client.get("/api/v1/categories")
     assert resp.status_code == 200
@@ -72,3 +75,37 @@ async def test_product_sale_original_price(client):
 async def test_product_not_found(client):
     resp = await client.get("/api/v1/products/99999")
     assert resp.status_code == 404
+
+
+async def test_product_list_splits_on_sale_colors(client):
+    h = await admin_login(client)
+    cats = (await client.get("/api/admin/categories", headers=h)).json()["data"]
+    leaf = next(c for c in cats if c["parent_name"] == "鞋履")
+    payload = {
+        "category_id": leaf["id"],
+        "name": "双色列表测试",
+        "skus": [
+            {"color_index": 0, "color_name": "雾蓝", "color_hex": "#88aacc",
+             "size": "1", "price": 10000, "stock": 1},
+            {"color_index": 1, "color_name": "雪白", "color_hex": "#f7f7f7",
+             "size": "2", "price": 12000, "stock": 1},
+            {"color_index": 2, "color_name": "停售", "color_hex": "#000000",
+             "size": "1", "price": 9000, "stock": 0, "status": 0},
+        ],
+        "images": [
+            {"color_index": 0, "url": "/uploads/blue.jpg", "sort": 0},
+            {"color_index": 1, "url": "/uploads/white.jpg", "sort": 0},
+        ],
+    }
+    spu_id = (await client.post("/api/admin/products", headers=h, json=payload)).json()["data"]["id"]
+    item = next(
+        i for i in (await client.get("/api/v1/products", params={"q": "双色列表测试"})).json()["data"]["items"]
+        if i["id"] == spu_id
+    )
+    assert [c["name"] for c in item["colors"]] == ["雾蓝", "雪白"]
+    assert item["colors"][0]["image"] == "/uploads/blue.jpg"
+    assert item["colors"][0]["price"] == 10000
+    assert item["colors"][0]["sizes"] == ["1"]
+    assert item["colors"][1]["image"] == "/uploads/white.jpg"
+    assert item["colors"][1]["sizes"] == ["2"]
+    assert item["color_hexes"] == ["#88aacc", "#f7f7f7"]

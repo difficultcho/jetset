@@ -1,6 +1,6 @@
 const app = getApp();
 const api = require('../../utils/api.js');
-const { toCard } = require('../../utils/mapper.js');
+const { toColorCards } = require('../../utils/mapper.js');
 
 Page({
   data: {
@@ -78,7 +78,10 @@ Page({
       if (this.data.seriesId) params.series = this.data.seriesId;
       if (this.data.q) params.q = this.data.q;
       const page = await api.products(params);
-      this.setData({ list: page.items.map(toCard) });
+      const sizes = params.size ? params.size.split(',') : [];
+      const list = [];
+      page.items.forEach((item) => { toColorCards(item, sizes).forEach((card) => list.push(card)); });
+      this.setData({ list });
       this.refreshWish();
     } catch (e) { /* 静默 */ }
   },
@@ -93,15 +96,23 @@ Page({
     this.fetch();
   },
 
-  goPdp(e) { wx.navigateTo({ url: '/pages/pdp/pdp?id=' + e.detail.id }); },
+  goPdp(e) { wx.navigateTo({ url: this._pdpUrl(e.detail) }); },
   onStar(e) {
     const added = app.toggleWish(e.detail.id);
     this.refreshWish();
     wx.showToast({ title: added ? '已加入心愿单' : '已移出心愿单', icon: 'none' });
   },
   async onBag(e) {
-    // 快速加购需选规格，跳详情
-    wx.navigateTo({ url: '/pages/pdp/pdp?id=' + e.detail.id });
+    // 快速加购需选规格，跳详情，停在这张卡的颜色
+    wx.navigateTo({ url: this._pdpUrl(e.detail) });
+  },
+
+  _pdpUrl(detail) {
+    let url = '/pages/pdp/pdp?id=' + detail.id;
+    if (detail.color !== undefined && detail.color !== null && detail.color !== '') {
+      url += '&color=' + detail.color;
+    }
+    return url;
   },
 
   // 打开时草稿同步成已生效状态，避免上次选了没点应用的残留
