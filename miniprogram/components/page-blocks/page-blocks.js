@@ -36,7 +36,12 @@ Component({
       });
     },
 
-    goPdp(e) { wx.navigateTo({ url: '/pages/pdp/pdp?id=' + e.currentTarget.dataset.id }); },
+    goPdp(e) {
+      const color = e.currentTarget.dataset.color;
+      let url = '/pages/pdp/pdp?id=' + e.currentTarget.dataset.id;
+      if (color !== undefined && color !== null && color !== '') url += '&color=' + color;
+      wx.navigateTo({ url });
+    },
 
     // 类型化跳转（后端已把链接解析成导航参数）；链接行按左右取各自 link
     goLink(e) {

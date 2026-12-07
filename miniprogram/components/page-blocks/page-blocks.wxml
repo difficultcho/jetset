@@ -38,8 +38,8 @@
           style="width: {{item.items.length * 810}}rpx; animation-duration: {{item.items.length * 6}}s;"
           bindtouchstart="{{mq.hold}}" bindtouchend="{{mq.release}}" bindtouchcancel="{{mq.release}}">
           <view class="marquee-set" wx:for="{{[0, 1]}}" wx:for-item="copy" wx:for-index="copyIdx" wx:key="*this">
-            <view class="marquee-item" wx:for="{{item.items}}" wx:for-item="p" wx:for-index="pidx" wx:key="id"
-              data-id="{{p.id}}" data-mq="{{index}}" bindtap="goPdp">
+            <view class="marquee-item" wx:for="{{item.items}}" wx:for-item="p" wx:for-index="pidx" wx:key="cardKey"
+              data-id="{{p.id}}" data-color="{{p.colorIndex}}" data-mq="{{index}}" bindtap="goPdp">
               <view class="prod-frame">
                 <view class="prod-img"><prod-img prod="{{p}}" /></view>
                 <view class="prod-line">{{p.en}}</view>
