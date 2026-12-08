@@ -1,2 +1,3 @@
-.spu-swiper { width: 100%; height: 842rpx; }
-.spu-img { width: 100%; height: 100%; display: block; }
+.spu-swiper { width: 100%; height: 842rpx; background: #fff; }
+/* 每张图两侧多画出 1px，盖住 swiper 图片交界处的发丝黑缝。 */
+.spu-img { width: calc(100% + 2px); height: 100%; margin-left: -1px; display: block; }
