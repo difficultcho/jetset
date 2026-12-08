@@ -1,0 +1,8 @@
+<swiper wx:if="{{images.length}}" class="spu-swiper"
+  autoplay="{{false}}" circular="{{false}}" duration="300"
+  next-margin="{{images.length > 1 ? '48rpx' : '0rpx'}}">
+  <swiper-item wx:for="{{images}}" wx:for-item="img" wx:for-index="si" wx:key="si">
+    <image class="spu-img" src="{{img.src}}" mode="aspectFill" lazy-load
+      data-color="{{img.color}}" bindtap="goPdp" />
+  </swiper-item>
+</swiper>

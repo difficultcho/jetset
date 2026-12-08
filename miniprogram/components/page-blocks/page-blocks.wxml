@@ -31,6 +31,10 @@
         <text wx:if="{{item.right}}" class="ul-link" data-i="{{index}}" data-side="right" bindtap="goLink">{{item.right.text}}</text>
       </view>
     </view>
+    <!-- 单品走马灯：一件商品的全部图片，手动滑，不自动播。 -->
+    <view wx:elif="{{item.kind === 'spu_carousel' && item.images.length}}" class="gspu">
+      <spu-carousel images="{{item.images}}" spu-id="{{item.spuId}}" />
+    </view>
     <!-- 走马灯：匀速连续向左。槽宽与商品图同为 405rpx，间距 0。轨道是两份，宽度是件数 × 810。 -->
     <view wx:elif="{{item.kind === 'carousel' && item.items.length}}" class="gcarousel">
       <view class="marquee">

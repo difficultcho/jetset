@@ -2,6 +2,7 @@
   "component": true,
   "styleIsolation": "isolated",
   "usingComponents": {
-    "prod-img": "/components/prod-img/prod-img"
+    "prod-img": "/components/prod-img/prod-img",
+    "spu-carousel": "/components/spu-carousel/spu-carousel"
   }
 }

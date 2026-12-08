@@ -151,3 +151,47 @@ async def test_underline_is_orthogonal_not_a_preset(client):
     assert [b["preset"] for b in got] == ["para", "eyebrow", "quote"]
 
     await client.put("/api/admin/pages/home", headers=h, json={"blocks": blocks, "status": 0})
+
+
+async def test_spu_carousel_lists_images_in_sort_order(client):
+    h = await admin_login(client)
+    cats = (await client.get("/api/admin/categories", headers=h)).json()["data"]
+    leaf = next(c for c in cats if c["parent_id"] is not None and c["status"] == 1)
+    created = await client.post("/api/admin/products", headers=h, json={
+        "category_id": leaf["id"],
+        "name": "单品走马灯测试",
+        "skus": [{"color_index": 0, "color_name": "雾蓝", "color_hex": "#88aacc",
+                  "size": "1", "price": 10000, "stock": 1},
+                 {"color_index": 1, "color_name": "雪白", "color_hex": "#f7f7f7",
+                  "size": "1", "price": 10000, "stock": 1}],
+        "images": [
+            {"color_index": 1, "url": "/uploads/white.jpg", "sort": 2},
+            {"color_index": 0, "url": "/uploads/blue.jpg", "sort": 0},
+            {"color_index": 0, "url": "/uploads/blue-side.jpg", "sort": 1},
+        ],
+    })
+    assert created.status_code == 200, created.text
+    spu_id = created.json()["data"]["id"]
+
+    refused = await client.post("/api/admin/pages", headers=h, json={
+        "title": "单品走马灯缺商品",
+        "blocks": [{"kind": "spu_carousel"}]})
+    assert refused.status_code == 400
+
+    page = (await client.post("/api/admin/pages", headers=h, json={
+        "title": "单品走马灯页",
+        "blocks": [{"kind": "spu_carousel", "spu_id": spu_id}],
+    })).json()["data"]
+    images = (await client.get("/api/v1/pages/" + page["key"])).json()["data"]["blocks"][0]["images"]
+    assert [img["url"] for img in images] == [
+        "/uploads/blue.jpg", "/uploads/blue-side.jpg", "/uploads/white.jpg"]
+    assert [img["color"] for img in images] == [0, 0, 1]
+
+    await client.put(f"/api/admin/products/{spu_id}", headers=h, json={
+        "category_id": leaf["id"], "name": "单品走马灯测试", "status": 0,
+        "skus": [{"color_index": 0, "color_name": "雾蓝", "color_hex": "#88aacc",
+                  "size": "1", "price": 10000, "stock": 1}],
+        "images": [{"color_index": 0, "url": "/uploads/blue.jpg", "sort": 0}],
+    })
+    gone = (await client.get("/api/v1/pages/" + page["key"])).json()["data"]
+    assert gone["blocks"] == []

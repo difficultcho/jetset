@@ -125,6 +125,18 @@
           </div>
         </div>
 
+        <!-- 单品走马灯：一件商品的全部图片 -->
+        <div v-else-if="b.kind === 'spu_carousel'" class="block-body-col">
+          <div class="opts">
+            <span>商品
+              <el-select v-model="b.spu_id" size="small" filterable style="width: 320px" placeholder="搜索并选择一件商品">
+                <el-option v-for="p in prodList" :key="p.id" :label="prodLabel(p)" :value="p.id"
+                  :disabled="p.status !== 1" />
+              </el-select>
+            </span>
+          </div>
+        </div>
+
         <!-- 跳转配置（图片/文本；视频不支持、走马灯与链接行自带） -->
         <div v-if="b.kind === 'image' || b.kind === 'text'" class="opts link-row">
           <LinkTarget v-model="b.link" :pages="pages" :cats="catList" :series="seriesList" :prods="prodList" />
@@ -137,6 +149,7 @@
         <el-button size="small" @click="add('text')">+ 文本</el-button>
         <el-button size="small" @click="add('linkrow')">+ 链接行</el-button>
         <el-button size="small" @click="add('carousel')">+ 走马灯</el-button>
+        <el-button size="small" @click="add('spu_carousel')">+ 单品走马灯</el-button>
       </div>
     </div>
   </el-card>
@@ -150,8 +163,8 @@ import http, { uploadImage } from '../api.js'
 import ImgUpload from '../components/ImgUpload.vue'
 import LinkTarget from '../components/LinkTarget.vue'
 
-const KINDS = { image: '图片', video: '视频', text: '文本', linkrow: '链接行', carousel: '走马灯' }
-const TAG = { image: '', video: 'warning', text: 'info', linkrow: 'info', carousel: 'success' }
+const KINDS = { image: '图片', video: '视频', text: '文本', linkrow: '链接行', carousel: '走马灯', spu_carousel: '单品走马灯' }
+const TAG = { image: '', video: 'warning', text: 'info', linkrow: 'info', carousel: 'success', spu_carousel: 'success' }
 const RATIOS = ['3/3.9', '3/3.6', '3/3.4', '3/3.2', '1/1', '16/9']
 const LINK_KINDS = ['page', 'list', 'pdp']   // 与后端 services/pages.py 保持一致
 
@@ -179,6 +192,7 @@ function blank(kind) {
               ratio: kind === 'image' ? 'hero' : '3/3.4', inset: false,
               preset: 'para', underline: false, text: '', align: 'left',
               source: 'featured', series_id: null, category_id: null, spu_ids: [], count: 6,
+              spu_id: null,
               link: null }
   if (kind === 'linkrow') { b.left = { text: '', link: null }; b.right = { text: '', link: null } }
   return b
@@ -244,6 +258,7 @@ function toOut(b) {
              left: { text: b.left.text, link: b.left.link || null },
              right: { text: b.right.text, link: b.right.link || null } }
   }
+  if (b.kind === 'spu_carousel') return { kind: 'spu_carousel', spu_id: b.spu_id }
   return { kind: 'carousel', source: b.source, series_id: b.series_id, category_id: b.category_id,
            spu_ids: b.spu_ids, count: b.count }
 }

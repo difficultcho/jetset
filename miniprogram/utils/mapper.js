@@ -101,6 +101,12 @@ function toPageBlocks(blocks) {
     } else if (b.kind === 'linkrow') {
       o.left = b.left ? { text: b.left.text, link: b.left.link || null } : null;
       o.right = b.right ? { text: b.right.text, link: b.right.link || null } : null;
+    } else if (b.kind === 'spu_carousel') {
+      o.spuId = b.spu_id;
+      o.images = (b.images || []).map((img) => ({
+        src: fullImg(img.url || img),
+        color: img.color
+      }));
     } else if (b.kind === 'carousel') {
       const items = [];
       (b.items || []).forEach((p) => { toColorCards(p).forEach((card) => items.push(card)); });
